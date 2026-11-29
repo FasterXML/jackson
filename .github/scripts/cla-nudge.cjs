@@ -59,8 +59,9 @@ module.exports = async function claNudge({ github, context, core, env = process.
     new Date(Math.max(...dates.map(d => new Date(d).getTime())));
 
   const skipReason = pr => {
+    // GitHub label names are case-insensitive; the list query matches that way too.
     const labels = pr.labels.map(label =>
-      typeof label === 'string' ? label : label.name
+      String(typeof label === 'string' ? label : label.name).toLowerCase()
     );
     if (pr.state !== 'open') return 'PR is no longer open';
     if (pr.locked) return 'conversation is locked';
@@ -90,9 +91,11 @@ module.exports = async function claNudge({ github, context, core, env = process.
 
   // Positive clauses count on their own. A separate acknowledgment or
   // a condition about future receipt must not cancel an explicit ask.
+  // Quoted lines (Markdown blockquotes) repeat earlier text, so they never count.
   const maintainerAsked = (c, author) =>
     isMaintainer(c) && c.user.login !== author &&
-    (c.body || '').replace(/[*_\x60]/g, '').split(/[.!?;,\n\u2014\u2013]|\s+-\s+/).some(clause =>
+    (c.body || '').split('\n').filter(line => !/^\s*>/.test(line)).join('\n')
+      .replace(/[*_\x60]/g, '').split(/[.!?;,\n\u2014\u2013]|\s+-\s+/).some(clause =>
       requestPatterns.some(pattern =>
         pattern.test(clause.trim().replace(/^(?:@[\w-]+\s+)+/, ''))
       )
@@ -180,7 +183,7 @@ module.exports = async function claNudge({ github, context, core, env = process.
               per_page: 100,
             }
           );
-          const labelEvents = events.filter(e => e.label?.name === LABEL);
+          const labelEvents = events.filter(e => e.label?.name?.toLowerCase() === LABEL);
           const labelDates = labelEvents
             .filter(e => e.event === 'labeled')
             .map(e => Date.parse(e.created_at));

@@ -38,7 +38,7 @@ function makeHarness({ prs = [], comments = {}, reviews = {}, events = {}, curre
       listForRepo: async params => {
         calls.list++;
         assert.deepEqual(params, { owner: 'FasterXML', repo: 'jackson-databind', state: 'open', labels: 'cla-needed', per_page: 100 });
-        return { data: prs.filter(item => item.state !== 'closed' && item.labels.some(label => (typeof label === 'string' ? label : label.name) === 'cla-needed')) };
+        return { data: prs.filter(item => item.state !== 'closed' && item.labels.some(label => (typeof label === 'string' ? label : label.name).toLowerCase() === 'cla-needed')) };
       },
       listComments: async params => {
         calls.commentsFetched.push(params.issue_number);
@@ -467,6 +467,41 @@ test('submitted maintainer review summaries prevent duplicate requests and delay
   assert.deepEqual(h.calls.posts.map(post => post.issue_number), [182, 183, 184, 185]);
   assert(h.calls.logs.some(line => line.startsWith('wait') && line.includes('#180')));
   assert(h.calls.logs.some(line => line.startsWith('wait') && line.includes('#181')));
+});
+
+test('quoted CLA requests in maintainer replies do not count as new asks', async () => {
+  // GitHub's quote reply copies the rendered text, without the hidden marker.
+  const quoted = REQUEST.replace(REQUEST_MARK, '').trim().split('\n').map(line => `> ${line}`).join('\n');
+  const h = makeHarness({
+    prs: [pr(190), pr(191)],
+    comments: {
+      190: [
+        comment(REQUEST, { type: 'Bot', login: 'github-actions[bot]', created: '2026-11-03T00:00:00Z' }),
+        comment(`${quoted}\n\nThanks, will look once it arrives.`, { created: '2026-11-06T00:00:00Z' }),
+      ],
+      191: [comment(`  > Please sign the CLA.\n\nAgreed, please sign the CLA.`, { created: '2026-11-06T00:00:00Z' })],
+    },
+  });
+  await h.run();
+  assert.deepEqual(h.calls.posts.map(post => post.issue_number), [190]);
+  assert.equal(h.calls.posts[0].body, REMINDER);
+  assert(h.calls.logs.some(line => line.startsWith('wait') && line.includes('#191')));
+});
+
+test('label names are matched case-insensitively', async () => {
+  const h = makeHarness({
+    prs: [pr(200, { labels: ['CLA-Needed'] }), pr(201, { labels: ['CLA-Needed', 'CLA-Received'] }), pr(202, { labels: ['CLA-Needed'] })],
+    comments: { 202: [comment('Please sign the CLA.', { created: '2026-11-06T00:00:00Z' })] },
+    events: { 202: [
+      { event: 'labeled', label: { name: 'CLA-Needed' }, created_at: '2026-11-01T00:00:00Z' },
+      { event: 'unlabeled', label: { name: 'CLA-Needed' }, created_at: '2026-11-02T00:00:00Z' },
+      { event: 'labeled', label: { name: 'CLA-Needed' }, created_at: '2026-11-06T12:00:00Z' },
+    ] },
+  });
+  await h.run();
+  assert.equal(h.calls.failed, false);
+  assert.deepEqual(h.calls.posts.map(post => post.issue_number), [200, 202]);
+  assert(h.calls.logs.some(line => line.startsWith('skip') && line.includes('#201') && line.includes('cla-received')));
 });
 
 let passed = 0;
