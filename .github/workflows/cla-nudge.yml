@@ -57,7 +57,7 @@ jobs:
           # Merge this PR with a merge commit to retain the pinned source in main.
           # After squash/rebase, re-pin to main before enabling any callers.
           # Update this ref whenever the script changes.
-          ref: 8cb58fe4071329b630ce59a1480b7b7e91e76040
+          ref: e933349ed30778f741dd5e76d742b13825f3a1bf
           path: cla-nudge-source
           sparse-checkout: .github/scripts/cla-nudge.cjs
           sparse-checkout-cone-mode: false
