@@ -13,7 +13,6 @@ This is the home page of the Jackson Project.
 - [Contributing](#contributing)
 - [Support](#support)
     - [Community support](#community-support)
-    - [Enterprise support](#enterprise-support)
     - [Version support](#version-support)
         - [Community-provided Version support](#community-version-support)
         - [Commercial Version support](#commercial-version-support)
@@ -324,18 +323,13 @@ In addition to Community-provided support, commercial vendors offer optional ext
 
 ### Reporting security vulnerabilities
 
-The recommended mechanism for reporting possible security vulnerabilities follows so-called "Coordinated Vulnerability Disclosure" (see [definition of CVD](https://vuls.cert.org/confluence/display/Wiki/Coordinated+Vulnerability+Disclosure+Guidance) for general idea).
-The first step is to file a [Tidelift security contact](https://tidelift.com/security):
-Tidelift will route all reports via their system to maintainers of relevant package(s), and start the process that will evaluate concern and issue possible fixes, send update notices and so on.
-Note that you do not need to be a Tidelift subscriber to file a security contact.
+To report a vulnerability privately, open the **Security** tab of the affected Jackson repository
+and select **Report a vulnerability**. For example, see the [jackson-databind security page](https://github.com/FasterXML/jackson-databind/security).
 
-Alternatively you may create a Github Security Advisory for the relevant repository, if repository has it enabled. For [jackson-databind](https://github.com/FasterXML/jackson-databind), for example, you would do it via:
+If the button is unavailable or you are unsure which repository is affected, email `info` at fasterxml dot com.
+Please do not post vulnerability details in public issues.
 
-https://github.com/FasterXML/jackson-databind/security/advisories
-
-Finally, you may also report possible vulnerabilities to `info` at `fasterxml` dot `com` email address.
-Note that filing an issue to go with report is fine, but if you do that please DO NOT include details of security problem in the issue but only in email contact.
-This is important to give us time to provide a patch (if necessary) for the problem.
+See the [Jackson security policy](https://github.com/FasterXML/jackson/security) for more information.
 
 ### Note on reporting Bugs
 
